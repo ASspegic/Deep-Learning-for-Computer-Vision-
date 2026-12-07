@@ -22,15 +22,11 @@ def create_sample_tensor() -> Tensor:
     Returns:
         Tensor of shape (3, 2) as described above.
     """
-    x = None
-    ##########################################################################
-    #                     TODO: Implement this function                      #
-    ##########################################################################
-    # Replace "pass" statement with your code
-    pass
-    ###########################################################################
-    #                            END OF YOUR CODE                             #
-    ###########################################################################
+    x = torch.zeros(3, 2)
+
+    x[0, 1] = 10
+    x[1, 0] = 100
+
     return x
 
 def mutate_tensor(
@@ -56,14 +52,8 @@ def mutate_tensor(
     Returns:
         The input tensor x
     """
-    ##########################################################################
-    #                     TODO: Implement this function                      #
-    ##########################################################################
-    # Replace "pass" statement with your code
-    pass
-    ##########################################################################
-    #                            END OF YOUR CODE                            #
-    ##########################################################################
+    for index, values in zip(indices, values):
+        x[index] = values
     return x
 
 
@@ -83,16 +73,10 @@ def count_tensor_elements(x: Tensor) -> int:
     Returns:
         num_elements: An integer giving the number of scalar elements in x
     """
-    num_elements = None
-    ##########################################################################
-    #                      TODO: Implement this function                     #
-    #   You CANNOT use the built-in functions torch.numel(x) or x.numel().   #
-    ##########################################################################
-    # Replace "pass" statement with your code
-    pass
-    ##########################################################################
-    #                            END OF YOUR CODE                            #
-    ##########################################################################
+    num_elements = 1
+    for dimension in x.shape:
+        num_elements *= dimension
+    
     return num_elements
 
 
@@ -107,15 +91,8 @@ def create_tensor_of_pi(M: int, N: int) -> Tensor:
     Returns:
         x: A tensor of shape (M, N) filled with the value 3.14
     """
-    x = None
-    ##########################################################################
-    #         TODO: Implement this function. It should take one line.        #
-    ##########################################################################
-    # Replace "pass" statement with your code
-    pass
-    ##########################################################################
-    #                            END OF YOUR CODE                            #
-    ##########################################################################
+    x = torch.full((M, N), 3.14)
+    
     return x
 
 
@@ -133,13 +110,7 @@ def multiples_of_ten(start: int, stop: int) -> Tensor:
         x: float64 Tensor giving multiples of ten between start and stop
     """
     assert start <= stop
-    x = None
-    ##########################################################################
-    #                      TODO: Implement this function                     #
-    ##########################################################################
-    # Replace "pass" statement with your code
-    pass
-    ##########################################################################
-    #                            END OF YOUR CODE                            #
-    ##########################################################################
+    x = torch.arange(start, stop + 1, dtype=torch.float64)
+    x = x[x % 10 == 0]
+
     return x
