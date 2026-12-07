@@ -53,18 +53,12 @@ def compute_distances_two_loops(x_train: torch.Tensor, x_test: torch.Tensor):
     num_train = x_train.shape[0]
     num_test = x_test.shape[0]
     dists = x_train.new_zeros(num_train, num_test)
-    ##########################################################################
-    # TODO: Implement this function using a pair of nested loops over the    #
-    # training data and the test data.                                       #
-    #                                                                        #
-    # You may not use torch.norm (or its instance method variant), nor any   #
-    # functions from torch.nn or torch.nn.functional.                        #
-    ##########################################################################
-    # Replace "pass" statement with your code
-    pass
-    ##########################################################################
-    #                           END OF YOUR CODE                             #
-    ##########################################################################
+    # compute_distances_two_loops
+    for i in range(num_train):
+        for j in range(num_test):
+            diff = x_train[i].reshape(-1) - x_test[j].reshape(-1)
+            dists[i, j] = (diff * diff).sum()
+    
     return dists
 
 
@@ -98,17 +92,11 @@ def compute_distances_one_loop(x_train: torch.Tensor, x_test: torch.Tensor):
     num_train = x_train.shape[0]
     num_test = x_test.shape[0]
     dists = x_train.new_zeros(num_train, num_test)
-    ##########################################################################
-    # TODO: Implement this function using only a single loop over x_train.   #
-    #                                                                        #
-    # You may not use torch.norm (or its instance method variant), nor any   #
-    # functions from torch.nn or torch.nn.functional.                        #
-    ##########################################################################
-    # Replace "pass" statement with your code
-    pass
-    ##########################################################################
-    #                           END OF YOUR CODE                             #
-    ##########################################################################
+    # compute_distances_one_loop
+    test_flat = x_test.reshape(num_test, -1)
+    for i in range(num_train):
+        diff = test_flat - x_train[i].reshape(-1)
+        dists[i] = (diff * diff).sum(dim=1)
     return dists
 
 
@@ -145,22 +133,13 @@ def compute_distances_no_loops(x_train: torch.Tensor, x_test: torch.Tensor):
     num_train = x_train.shape[0]
     num_test = x_test.shape[0]
     dists = x_train.new_zeros(num_train, num_test)
-    ##########################################################################
-    # TODO: Implement this function without using any explicit loops and     #
-    # without creating any intermediate tensors with O(num_train * num_test) #
-    # elements.                                                              #
-    #                                                                        #
-    # You may not use torch.norm (or its instance method variant), nor any   #
-    # functions from torch.nn or torch.nn.functional.                        #
-    #                                                                        #
-    # HINT: Try to formulate the Euclidean distance using two broadcast sums #
-    #       and a matrix multiply.                                           #
-    ##########################################################################
-    # Replace "pass" statement with your code
-    pass
-    ##########################################################################
-    #                           END OF YOUR CODE                             #
-    ##########################################################################
+    # compute_distances_no_loops
+    train_flat = x_train.reshape(num_train, -1)
+    test_flat = x_test.reshape(num_test, -1)
+    train_sq = (train_flat * train_flat).sum(dim=1, keepdim=True)
+    test_sq = (test_flat * test_flat).sum(dim=1).unsqueeze(0)
+    dists = train_flat.mm(test_flat.t())
+    dists.mul_(-2).add_(train_sq).add_(test_sq)
     return dists
 
 
@@ -193,17 +172,10 @@ def predict_labels(dists: torch.Tensor, y_train: torch.Tensor, k: int = 1):
     """
     num_train, num_test = dists.shape
     y_pred = torch.zeros(num_test, dtype=torch.int64)
-    ##########################################################################
-    # TODO: Implement this function. You may use an explicit loop over the   #
-    # test samples.                                                          #
-    #                                                                        #
-    # HINT: Look up the function torch.topk                                  #
-    ##########################################################################
-    # Replace "pass" statement with your code
-    pass
-    ##########################################################################
-    #                           END OF YOUR CODE                             #
-    ##########################################################################
+    for j in range(num_test):
+        _, idx = dists[:, j].topk(k, largest=False)       # k nearest training points
+        votes = y_train[idx].bincount()                   # label counts
+        y_pred[j] = votes.argmax()                        # ties -> smallest label
     return y_pred
 
 
@@ -218,16 +190,9 @@ class KnnClassifier:
             x_train: Tensor of shape (num_train, C, H, W) giving training data
             y_train: int64 Tensor of shape (num_train, ) giving training labels
         """
-        ######################################################################
-        # TODO: Implement the initializer for this class. It should perform  #
-        # no computation and simply memorize the training data in            #
-        # `self.x_train` and `self.y_train`, accordingly.                    #
-        ######################################################################
-        # Replace "pass" statement with your code
-        pass
-        ######################################################################
-        #                         END OF YOUR CODE                           #
-        ######################################################################
+        # __init__
+        self.x_train = x_train
+        self.y_train = y_train
 
     def predict(self, x_test: torch.Tensor, k: int = 1):
         """
@@ -242,16 +207,9 @@ class KnnClassifier:
                 for the test samples.
         """
         y_test_pred = None
-        ######################################################################
-        # TODO: Implement this method. You should use the functions you      #
-        # wrote above for computing distances (use the no-loop variant) and  #
-        # to predict output labels.                                          #
-        ######################################################################
-        # Replace "pass" statement with your code
-        pass
-        ######################################################################
-        #                         END OF YOUR CODE                           #
-        ######################################################################
+        # predict
+        dists = compute_distances_no_loops(self.x_train, x_test)
+        y_test_pred = predict_labels(dists, self.y_train, k)
         return y_test_pred
 
     def check_accuracy(
