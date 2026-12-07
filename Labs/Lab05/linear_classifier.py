@@ -88,31 +88,20 @@ def svm_loss_vectorized(
     """
     loss = W.new_tensor(0.0)
     dW = torch.zeros_like(W)
+    num_train = X.shape[0]
+    idx = torch.arange(num_train, device=X.device)
 
-    #############################################################################
-    # TODO:                                                                     #
-    # Implement a vectorized version of the structured SVM loss, storing the    #
-    # result in loss.                                                           #
-    #############################################################################
-    # Replace "pass" statement with your code
-    pass
-    #############################################################################
-    #                             END OF YOUR CODE                              #
-    #############################################################################
+    scores = X @ W                                    # (N, C)
+    correct = scores[idx, y].unsqueeze(1)             # (N, 1)
+    margins = (scores - correct + 1.0).clamp(min=0)   # (N, C), delta = 1
+    margins[idx, y] = 0                               # correct class doesn't count
 
-    #############################################################################
-    # TODO:                                                                     #
-    # Implement a vectorized version of the gradient for the structured SVM     #
-    # loss, storing the result in dW.                                           #
-    #                                                                           #
-    # Hint: Instead of computing the gradient from scratch, it may be easier    #
-    # to reuse intermediate values that you used to compute the loss.           #
-    #############################################################################
-    # Replace "pass" statement with your code
-    pass
-    #############################################################################
-    #                             END OF YOUR CODE                              #
-    #############################################################################
+    loss = margins.sum() / num_train + reg * torch.sum(W * W)
+
+    mask = (margins > 0).to(X.dtype)                  # 1 where a margin is violated
+    mask[idx, y] = -mask.sum(dim=1)                   # correct class: minus the number of violations
+    dW = X.t() @ mask / num_train + 2 * reg * W
+
 
     return loss, dW
 
