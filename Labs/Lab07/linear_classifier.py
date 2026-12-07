@@ -69,10 +69,9 @@ def sgd_momentum_update(
     # then use that velocity to update next_W.                                  #
     #############################################################################
     # Replace "pass" statement with your code
-    pass
-    #############################################################################
-    #                             END OF YOUR CODE                              #
-    #############################################################################
+    velocity = momentum * velocity - learning_rate * gradient
+    next_W = W + velocity
+    
 
     config["velocity"] = velocity
     return next_W, config
@@ -158,10 +157,14 @@ def adam_update(
     # 3. Update next_W using the corrected estimates and epsilon.               #
     #############################################################################
     # Replace "pass" statement with your code
-    pass
-    #############################################################################
-    #                             END OF YOUR CODE                              #
-    #############################################################################
+    first_moment = beta1 * first_moment + (1 - beta1) * gradient
+    second_moment = beta2 * second_moment + (1 - beta2) * gradient * gradient
+
+    m_hat = first_moment / (1 - beta1 ** timestep)
+    v_hat = second_moment / (1 - beta2 ** timestep)
+
+    next_W = W - learning_rate * m_hat / (torch.sqrt(v_hat) + epsilon)
+    
 
     config["first_moment"] = first_moment
     config["second_moment"] = second_moment
