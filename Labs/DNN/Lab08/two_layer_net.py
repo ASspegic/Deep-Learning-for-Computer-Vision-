@@ -30,10 +30,8 @@ def relu(values: torch.Tensor) -> torch.Tensor:
     # entries are unchanged.                                                   #
     ############################################################################
     # Replace "pass" statement with your code
-    pass
-    ############################################################################
-    #                             END OF YOUR CODE                            #
-    ############################################################################
+    activated = values.clamp(min=0)
+    
 
     return activated
 
@@ -82,10 +80,10 @@ def two_layer_forward(
     # for these two-dimensional tensors.                                      #
     ############################################################################
     # Replace "pass" statement with your code
-    pass
-    ############################################################################
-    #                             END OF YOUR CODE                            #
-    ############################################################################
+    hidden_linear = X @ W1 + b1
+    hidden = relu(hidden_linear)
+    scores = hidden @ W2 + b2
+    
 
     return scores, hidden
 
@@ -100,9 +98,7 @@ def predict_two_layer(params: Parameters, X: torch.Tensor) -> torch.Tensor:
     # Return a tensor of shape (N,) containing class indices.                  #
     ############################################################################
     # Replace "pass" statement with your code
-    pass
-    ############################################################################
-    #                             END OF YOUR CODE                            #
-    ############################################################################
+    predicted_classes = scores.argmax(dim=1)
+    
 
     return predicted_classes
