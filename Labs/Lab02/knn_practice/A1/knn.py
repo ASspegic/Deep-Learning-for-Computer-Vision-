@@ -52,18 +52,10 @@ def compute_distances_two_loops(x_train: torch.Tensor, x_test: torch.Tensor):
     num_train = x_train.shape[0]
     num_test = x_test.shape[0]
     dists = x_train.new_zeros(num_train, num_test)
-    ##########################################################################
-    # TODO: Implement this function using a pair of nested loops over the    #
-    # training data and the test data.                                       #
-    #                                                                        #
-    # You may not use torch.norm (or its instance method variant), nor any   #
-    # functions from torch.nn or torch.nn.functional.                        #
-    ##########################################################################
-    # Replace "pass" statement with your code
-    pass
-    ##########################################################################
-    #                           END OF YOUR CODE                             #
-    ##########################################################################
+    for i in range(num_train):
+        for j in range(num_test):
+            diff = x_train[i].reshape(-1) - x_test[j].reshape(-1)
+            dists[i, j] = (diff * diff).sum()
     return dists
 
 
@@ -98,17 +90,11 @@ def compute_distances_one_loop(x_train: torch.Tensor, x_test: torch.Tensor):
     num_train = x_train.shape[0]
     num_test = x_test.shape[0]
     dists = x_train.new_zeros(num_train, num_test)
-    ##########################################################################
-    # TODO: Implement this function using only a single loop over x_train.   #
-    #                                                                        #
-    # You may not use torch.norm (or its instance method variant), nor any   #
-    # functions from torch.nn or torch.nn.functional.                        #
-    ##########################################################################
-    # Replace "pass" statement with your code
-    pass
-    ##########################################################################
-    #                           END OF YOUR CODE                             #
-    ##########################################################################
+    
+    test_flat = x_test.reshape(num_test, -1)            # (num_test, D)
+    for i in range(num_train):
+        diff = test_flat - x_train[i].reshape(-1)       # broadcasts to (num_test, D)
+        dists[i] = (diff * diff).sum(dim=1)
     return dists
 
 
@@ -144,20 +130,12 @@ def compute_distances_no_loops(x_train: torch.Tensor, x_test: torch.Tensor):
     num_train = x_train.shape[0]
     num_test = x_test.shape[0]
     dists = x_train.new_zeros(num_train, num_test)
-    ##########################################################################
-    # TODO: Implement this function without using any explicit loops and     #
-    # without creating any intermediate tensors with O(num_train * num_test) #
-    # elements.                                                              #
-    #                                                                        #
-    # You may not use torch.norm (or its instance method variant), nor any   #
-    # functions from torch.nn or torch.nn.functional.                        #
-    #                                                                        #
-    # HINT: Try to formulate the Euclidean distance using two broadcast sums #
-    #       and a matrix multiply.                                           #
-    ##########################################################################
-    # Replace "pass" statement with your code
-    pass
-    ##########################################################################
-    #                           END OF YOUR CODE                             #
-    ##########################################################################
+    train_flat = x_train.reshape(num_train, -1)         # (num_train, D)
+    test_flat = x_test.reshape(num_test, -1)            # (num_test, D)
+
+    train_sq = (train_flat * train_flat).sum(dim=1, keepdim=True)   # (num_train, 1)
+    test_sq = (test_flat * test_flat).sum(dim=1).unsqueeze(0)       # (1, num_test)
+    cross = train_flat.mm(test_flat.t())                            # (num_train, num_test)
+
+    dists = train_sq + test_sq - 2 * cross
     return dists
