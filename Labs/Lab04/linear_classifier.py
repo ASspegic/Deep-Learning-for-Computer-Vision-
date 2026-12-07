@@ -83,7 +83,11 @@ def svm_loss_naive(
             if margin > 0:
                 # TODO 1: accumulate this positive margin into ``loss``.
                 # TODO 2: add this example's contribution to ``dW``.
-                pass
+                loss += margin
+                dW[:, j] += X[i]
+                dW[:, y[i]] -= X[i]
 
     # TODO 3: average the data loss and data gradient over the minibatch.
-    raise NotImplementedError("Complete svm_loss_naive for Lab 04")
+    loss = loss / num_train
+    dW = dW / num_train
+    return loss, dW
