@@ -56,18 +56,11 @@ def sample_batch(
 
     X_batch = None
     y_batch = None
-    #############################################################################
-    # TODO:                                                                     #
-    # Sample batch_size indices from the training set with replacement. Use     #
-    # torch.randint and pass the supplied generator so the result is            #
-    # reproducible. Store the selected examples in X_batch and their labels in  #
-    # y_batch.                                                                  #
-    #############################################################################
-    # Replace "pass" statement with your code
-    pass
-    #############################################################################
-    #                             END OF YOUR CODE                              #
-    #############################################################################
+    indices = torch.randint(
+    X.shape[0], (batch_size,), device=X.device, generator=generator
+    )
+    X_batch = X[indices]
+    y_batch = y[indices]
 
     return X_batch, y_batch
 
@@ -108,15 +101,7 @@ def train_linear_classifier(
         loss, gradient = loss_func(W, X_batch, y_batch, reg)
         loss_history.append(float(loss))
 
-        #########################################################################
-        # TODO:                                                                 #
-        # Apply one SGD update to W using the learning rate and gradient.        #
-        #########################################################################
-        # Replace "pass" statement with your code
-        pass
-        #########################################################################
-        #                         END OF YOUR CODE                              #
-        #########################################################################
+        W -= learning_rate * gradient
 
     return W, loss_history
 
