@@ -55,10 +55,11 @@ def make_two_layer_model(hidden_width: int) -> nn.Sequential:
     # Use nn.Sequential so that calling model(X) returns class scores.        #
     ############################################################################
     # Replace "pass" statement with your code
-    pass
-    ############################################################################
-    #                             END OF YOUR CODE                            #
-    ############################################################################
+    model = nn.Sequential(
+    nn.Linear(2, hidden_width),
+    nn.ReLU(),
+    nn.Linear(hidden_width, 2),
+    )
 
     return model
 
@@ -84,10 +85,12 @@ def train_step(
     # Return loss.item() as a Python float. Do not derive gradients manually. #
     ############################################################################
     # Replace "pass" statement with your code
-    pass
-    ############################################################################
-    #                             END OF YOUR CODE                            #
-    ############################################################################
+    scores = model(X)
+    loss = F.cross_entropy(scores, y)
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()
+    
 
     return loss.item()
 
